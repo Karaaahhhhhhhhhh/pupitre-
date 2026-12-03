@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vocabulario">
+<meta name="theme-color" content="#0d5c8c">
+<title>Vocabulario de Pauline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: encourageant, simple, très lisible — une appli de révision pour une collégienne/lycéenne
+   IDEA: un jeu de cartes de vocabulaire sous le soleil espagnol (mer + soleil)
+   PICTURE: la carte du mot elle-même, très grande, au centre
+   COLOUR and TYPE: bleu mer profond, jaune soleil, rouge brique pour l'accent ; Lexend (police pensée pour la lisibilité)
+   LAYOUT: une colonne, gros boutons au pouce, rien qui dépasse sur iPhone */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f8fb,#0b1620);--card:light-dark(#fff,#13222f);--ink:light-dark(#10212e,#eef4f8);--mute:light-dark(#5b6d7a,#9fb2c0);
+--sea:#0d5c8c;--sun:#ffc23d;--red:#d2422a;--ok:#1d9a52;--line:light-dark(#dde6ed,#22384a);--soft:light-dark(#e8f1f8,#183042)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 Lexend,system-ui,-apple-system,sans-serif;overflow-x:clip;min-height:100dvh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{background:var(--sea);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left));position:relative;overflow:hidden}
+header .sun{position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:var(--sun);opacity:.95}
+header h1{margin:0;font-size:32px;line-height:1.05;font-weight:700;position:relative}
+header p{margin:4px 0 0;opacity:.85;font-size:15px;position:relative}
+.bar{height:12px;background:rgba(255,255,255,.25);border-radius:9px;margin-top:14px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:9px;transition:width .4s}
+.barlbl{font-size:14px;margin-top:6px;position:relative}
+main{max-width:620px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left)) calc(30px + env(safe-area-inset-bottom))}
+h2{font-size:15px;font-weight:500;color:var(--mute);margin:22px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;min-height:48px;text-align:left;font-size:16px}
+.chip small{display:block;color:var(--mute);font-size:13px}
+.chip.on{border-color:var(--sea);background:var(--soft)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{padding:11px 6px;border-radius:10px;font-size:15px;min-height:46px}
+.seg button.on{background:var(--sea);color:#fff;font-weight:500}
+.modes{display:grid;gap:10px}
+.mode{display:flex;align-items:center;gap:14px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;text-align:left;min-height:76px}
+.mode b{display:block;font-size:20px}
+.mode span{color:var(--mute);font-size:14px}
+.mode .ic{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:20px}
+.links{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:22px}
+.link{color:var(--sea);font-weight:500;padding:10px 0;min-height:44px}
+:root[data-theme=dark] .link{color:#7cc4f0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .link{color:#7cc4f0}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.back{padding:10px 14px 10px 0;min-height:44px;font-weight:500;color:var(--mute)}
+.count{color:var(--mute);font-size:15px}
+.pbar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:16px}
+.pbar i{display:block;height:100%;background:var(--sea);transition:width .3s}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:26px 18px;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;box-shadow:0 6px 0 var(--line)}
+.lab{font-size:13px;color:var(--mute);text-transform:none}
+.q{font-size:clamp(26px,8vw,38px);line-height:1.15;font-weight:700;text-wrap:balance;overflow-wrap:anywhere}
+.q.long{font-size:clamp(19px,5.4vw,24px);font-weight:500}
+.a{font-size:clamp(24px,7.4vw,34px);line-height:1.15;font-weight:700;color:var(--red);text-wrap:balance;overflow-wrap:anywhere}
+.a.long{font-size:clamp(18px,5vw,23px)}
+.hint{color:var(--mute);font-size:15px}
+.spk{display:inline-flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:10px 14px;min-height:44px;font-size:15px;color:var(--sea);font-weight:500}
+:root[data-theme=dark] .spk{color:#7cc4f0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .spk{color:#7cc4f0}}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.big{min-height:60px;border-radius:16px;font-size:18px;font-weight:700;color:#fff;padding:10px}
+.big.ok{background:var(--ok)}.big.ko{background:var(--red)}.big.go{background:var(--sea);width:100%;margin-top:16px}
+.big.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;min-height:60px;font-size:19px;font-weight:500;text-align:left;overflow-wrap:anywhere}
+.opt.good{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{background:var(--red);border-color:var(--red);color:#fff}
+.opt:disabled{opacity:1}
+input.ans{width:100%;font:inherit;font-size:20px;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-top:16px;min-height:58px}
+.acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.acc button{background:var(--card);border:2px solid var(--line);border-radius:10px;min-width:44px;min-height:44px;font-size:19px;font-weight:500}
+.fb{margin-top:14px;border-radius:16px;padding:14px 16px;font-size:17px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 16%,var(--card));border:2px solid var(--ok)}
+.fb.ko{background:color-mix(in srgb,var(--red) 14%,var(--card));border:2px solid var(--red)}
+.fb strong{display:block;font-size:20px}
+.end{text-align:center}
+.score{font-size:64px;font-weight:700;color:var(--sea);line-height:1}
+:root[data-theme=dark] .score{color:#7cc4f0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .score{color:#7cc4f0}}
+.miss{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:6px 14px;text-align:left;margin-top:16px}
+.miss div,.lst div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.miss div:last-child{border:0}
+.miss b,.lst b{color:var(--red);text-align:right;font-weight:500}
+.lst h3{font-size:16px;margin:22px 0 4px;color:var(--sea)}
+:root[data-theme=dark] .lst h3{color:#7cc4f0}
+.lst div{cursor:pointer}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--line);margin-right:8px;flex:none;vertical-align:1px}
+.dot.m{background:var(--ok)}.dot.h{background:var(--red)}
+.note{color:var(--mute);font-size:14px;margin-top:14px}
+.pop{animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.bar i,.pbar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="sun"></div>
+  <h1>¡Vocabulario!</h1>
+  <p>Le tourisme — vocabulaire de la séquence</p>
+  <div class="bar"><i id="gbar" style="width:0"></i></div>
+  <div class="barlbl" id="glbl">Chargement…</div>
+</header>
+<main id="app"></main>
+<script>
+{
+const GROUPS=[
+{n:'Vacances et visites',r:'n° 1 à 13',t:`Le tourisme|el turismo
+Un touriste|un turista
+Un visiteur|un visitante
+Les habitants|los habitantes|los vecinos
+Les étrangers|los extranjeros
+Visiter|visitar
+Découvrir|descubrir
+Voyager|viajar
+Un séjour|una estancia
+Être en vacances|estar de vacaciones
+Se reposer|descansar
+Se baigner|bañarse
+Jouer|jugar
+Bronzer|tomar el sol
+Un parasol|una sombrilla
+La plage|la playa
+Se promener|pasear(se)|pasear;pasearse
+Profiter de la mer|disfrutar del mar
+Faire de la randonnée|hacer senderismo
+Un musée|un museo
+Une église|una iglesia
+Le patrimoine culturel|el patrimonio cultural
+La gastronomie|la gastronomía
+Les paysages|los paisajes
+La ville|la ciudad
+La campagne|el campo
+Un village|un pueblo`},
+{n:'La ville et ses problèmes',r:'n° 14 à 27',t:`Le développement|el desarrollo
+Développer|desarrollar
+L'environnement|el entorno / el medio ambiente
+La nature|la naturaleza
+Les gratte-ciel|los rascacielos
+Construire|construir
+Un logement|un alojamiento
+Un appartement|un apartamento / un piso
+Être cher|ser caro
+Acheter|comprar
+Louer|alquilar
+La hausse des prix, l'enchérissement|el encarecimiento
+Le bruit|el ruido
+Les vols low cost|los vuelos low cost
+La foule|la muchedumbre
+La pollution|la contaminación
+Les embouteillages|los atascos
+Un quartier|un barrio
+Les boutiques|las tiendas
+Disparaître|desaparecer
+Laisser|dejar
+Un danger|un peligro
+Être dangereux|ser peligroso
+Être nuisible|ser perjudicial
+Être bénéfique|ser beneficioso|ser benéfico
+Un avantage|una ventaja
+Un inconvénient|un inconveniente
+Les bénéfices|los beneficios
+Les dégâts, les dommages|los daños`},
+{n:'Verbes et ressentis',r:'n° 28 à 40',t:`Menacer|amenazar
+Déranger|molestar
+Les nuisances|las molestias
+Accueillir|acoger
+Manifester|manifestar
+Être contre|estar en contra de
+Respecter|respetar
+La tranquillité|la tranquilidad
+Se plaindre|quejarse
+Être fatigué|estar cansado
+Être malade|estar enfermo
+Être ennuyeux|ser aburrido
+Être déçu|estar decepcionado
+Être entassé|estar amontonado
+Être content|estar contento
+Améliorer|mejorar
+Rentrer, revenir|volver
+En avoir assez|estar harto de
+Gagner de l'argent|ganar dinero
+Dépenser|gastar
+Contrôler|controlar
+Fermer|cerrar
+Interdire|prohibir
+Prendre des mesures|tomar medidas
+Un problème|un problema
+Trouver|encontrar`},
+{n:'Petits mots et phrase',r:'n° 41 à 46',t:`Beaucoup|mucho
+Trop|demasiado
+Donc|por lo tanto
+Pour cela, de ce fait|por ello
+Cependant|sin embargo
+Alors que|mientras que
+Bien sûr|desde luego
+De nos jours|hoy en día
+Même si|aunque|aunque sea
+Un changement|un cambio
+Il faut limiter le nombre de touristes sur les côtes et les boutiques de souvenirs.|Hay que limitar el número de turistas en las costas y las tiendas de recuerdos.`}];
+
+const W=[];
+GROUPS.forEach((g,gi)=>{g.t.split('\n').forEach(l=>{const [fr,es,alt]=l.split('|');
+  const esOk=[...es.split(' / '),...(alt?alt.split(';'):[])].map(x=>x.replace(/\(.*?\)/g,''));
+  const frOk=[fr,...fr.split(', ')];
+  W.push({id:W.length,g:gi,fr,es,esOk,frOk});});});
+
+const KEY='vocab-tourisme-pauline';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const st=w=>S[w.id]||{s:0,k:0};
+const mastered=w=>st(w).s>=2;
+const hard=w=>st(w).k>0&&!mastered(w);
+const record=(w,ok)=>{const r=S[w.id]||(S[w.id]={s:0,k:0});if(ok)r.s++;else{r.s=0;r.k++}save()};
+
+let P={g:'all',dir:'fr'};try{Object.assign(P,JSON.parse(localStorage.getItem(KEY+'-p'))||{})}catch(e){}
+const saveP=()=>{try{localStorage.setItem(KEY+'-p',JSON.stringify(P))}catch(e){}};
+
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const isLong=s=>s.length>38;
+
+function speak(t){try{const u=new SpeechSynthesisUtterance(t.replace(/\(.*?\)/g,'').replace(' / ',', '));u.lang='es-ES';u.rate=.85;
+  const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('es'));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const SPK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+function header(){const m=W.filter(mastered).length;
+  document.getElementById('gbar').style.width=(m/W.length*100)+'%';
+  document.getElementById('glbl').textContent=m+' mots sus sur '+W.length+(m===W.length?' — ¡Perfecto!':'');}
+
+function pool(){if(P.g==='hard')return W.filter(hard);if(P.g==='all')return W.slice();return W.filter(w=>w.g===+P.g)}
+
+/* ---------- Menu ---------- */
+let resetArm=false;
+function home(){header();resetArm=false;
+  const nb=W.filter(hard).length;
+  const chip=(v,t,sub)=>`<button class="chip ${P.g===v?'on':''}" data-g="${v}">${t}<small>${sub}</small></button>`;
+  app.innerHTML=`<h2>1. Ce que je révise</h2><div class="chips">
+  ${chip('all','Tout le vocabulaire',W.filter(mastered).length+' / '+W.length+' sus')}
+  ${GROUPS.map((g,i)=>{const ws=W.filter(w=>w.g===i);return chip(String(i),g.n,g.r+' · '+ws.filter(mastered).length+' / '+ws.length+' sus')}).join('')}
+  ${nb?chip('hard','Mes mots difficiles',nb+' à retravailler'):''}</div>
+  <h2>2. Dans quel sens</h2><div class="seg">
+  <button data-d="fr" class="${P.dir==='fr'?'on':''}">Français → Espagnol</button>
+  <button data-d="es" class="${P.dir==='es'?'on':''}">Espagnol → Français</button></div>
+  <h2>3. Je joue</h2><div class="modes">
+  <button class="mode" data-m="cards"><span class="ic" style="background:var(--sea)">1</span><div><b>Cartes</b><span>Je regarde le mot, je cherche, je retourne la carte.</span></div></button>
+  <button class="mode" data-m="qcm"><span class="ic" style="background:#e0a100">2</span><div><b>Quiz</b><span>Je choisis la bonne réponse parmi 4.</span></div></button>
+  <button class="mode" data-m="write"><span class="ic" style="background:var(--red)">3</span><div><b>J'écris</b><span>Je tape la réponse moi-même. Le vrai test !</span></div></button></div>
+  <p class="note">Conseil : commence par les Cartes, puis le Quiz, et termine par J'écris. Un mot est « su » quand tu le trouves 2 fois de suite.</p>
+  <div class="links"><button class="link" id="lst">Voir toute la liste</button><button class="link" id="rst">Tout remettre à zéro</button></div>`;
+  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{P.g=b.dataset.g;saveP();home()});
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{P.dir=b.dataset.d;saveP();home()});
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>start(b.dataset.m));
+  document.getElementById('lst').onclick=list;
+  const r=document.getElementById('rst');r.onclick=()=>{if(!resetArm){resetArm=true;r.textContent='Sûre ? Touche encore pour effacer';return}S={};save();home()};
+  scrollTo(0,0);}
+
+/* ---------- Partie ---------- */
+let R;
+function start(mode){let p=pool();if(!p.length){P.g='all';p=W.slice()}
+  const fresh=shuffle(p.filter(w=>!mastered(w))),known=shuffle(p.filter(mastered));
+  const pick=[...fresh,...known].slice(0,12);
+  R={mode,q:shuffle(pick),total:pick.length,done:0,first:new Set(),miss:new Map(),seen:new Set()};
+  next();}
+const ask=w=>P.dir==='fr'?w.fr:w.es;
+const answer=w=>P.dir==='fr'?w.es:w.fr;
+const accepted=w=>P.dir==='fr'?w.esOk:w.frOk;
+function top(){return `<div class="top"><button class="back" id="bk">‹ Menu</button><span class="count">${R.done} / ${R.total}</span></div><div class="pbar"><i style="width:${R.done/R.total*100}%"></i></div>`}
+function result(w,ok){if(!R.seen.has(w.id)){R.seen.add(w.id);record(w,ok);if(ok)R.first.add(w.id);else R.miss.set(w.id,w)}
+  else if(ok)record(w,true);
+  if(ok)R.done++;else R.q.splice(Math.min(3,R.q.length),0,w);}
+function bindTop(){document.getElementById('bk').onclick=home}
+function next(){header();if(!R.q.length)return end();const w=R.q.shift();R.cur=w;
+  ({cards,qcm,write})[R.mode](w);scrollTo(0,0)}
+const spkBtn=w=>`<button class="spk" id="sp">${SPK} Écouter en espagnol</button>`;
+function bindSpk(w){const b=document.getElementById('sp');if(b)b.onclick=e=>{e.stopPropagation();speak(w.es)}}
+const prompt=w=>`<div class="lab">${P.dir==='fr'?'Comment dit-on en espagnol ?':'Que veut dire en français ?'}</div><div class="q ${isLong(ask(w))?'long':''}">${esc(ask(w))}</div>`;
+
+function cards(w){app.innerHTML=top()+`<div class="card pop" id="cd">${prompt(w)}<div class="hint">Touche la carte pour voir la réponse</div></div>`;
+  bindTop();document.getElementById('cd').onclick=()=>{
+    document.getElementById('cd').innerHTML=prompt(w)+`<div class="a pop ${isLong(answer(w))?'long':''}">${esc(answer(w))}</div>${spkBtn(w)}`;bindSpk(w);
+    document.getElementById('cd').onclick=null;
+    app.insertAdjacentHTML('beforeend',`<div class="row2"><button class="big ko" id="no">Je ne savais pas</button><button class="big ok" id="yes">Je savais</button></div>`);
+    document.getElementById('no').onclick=()=>{result(w,false);next()};
+    document.getElementById('yes').onclick=()=>{result(w,true);next()};}}
+
+const kind=s=>/^(ser|estar|être) /i.test(s)?'adj':/^(el|la|los|las|un|una|le|la|les|une|l') ?/i.test(s)?'nom':/(ar|er|ir|arse|erse|irse|\(se\)|re|er|ir)$/.test(s)?'verbe':'autre';
+function qcm(w){const a=answer(w),k=kind(a);
+  const others=shuffle(W.filter(x=>x.id!==w.id&&answer(x)!==a&&!isLong(answer(x))));
+  const same=others.filter(x=>kind(answer(x))===k);
+  const d=[...same,...others.filter(x=>!same.includes(x))].slice(0,3).map(answer);
+  const opts=shuffle([a,...d]);
+  app.innerHTML=top()+`<div class="card pop">${prompt(w)}</div><div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div id="after"></div>`;
+  bindTop();
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=opts[+b.dataset.i]===a;
+    app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(opts[+x.dataset.i]===a)x.classList.add('good')});
+    if(!ok)b.classList.add('bad');
+    result(w,ok);
+    document.getElementById('after').innerHTML=`<div class="row2" style="grid-template-columns:auto 1fr"><button class="spk" id="sp">${SPK}</button><button class="big go" style="margin:0" id="nx">${ok?'¡Muy bien! Suivant':'Suivant'}</button></div>`;
+    bindSpk(w);document.getElementById('nx').onclick=next;
+    if(ok)speak(w.es);});}
+
+const strict=s=>s.toLowerCase().replace(/[’']/g,' ').replace(/[¿¡.,!?;:()]/g,' ').replace(/\s+/g,' ').trim();
+const loose=s=>strict(s).normalize('NFD').replace(/[̀-ͯ]/g,'');
+const noArt=s=>s.replace(/^(el|la|los|las|un|una|unos|unas|le|les|une|des|l) /,'');
+function write(w){
+  const accents=P.dir==='fr'?['á','é','í','ó','ú','ñ','ü']:['é','è','ê','à','â','ç','î','ô','û'];
+  app.innerHTML=top()+`<div class="card pop" style="min-height:170px">${prompt(w)}</div>
+  <form id="f"><input class="ans" id="in" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" lang="${P.dir==='fr'?'es':'fr'}" placeholder="Ta réponse…" enterkeyhint="done">
+  <div class="acc">${accents.map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('')}</div>
+  <div class="row2"><button type="button" class="big ghost" id="idk">Je ne sais pas</button><button class="big ok" style="background:var(--sea)">Vérifier</button></div></form><div id="after"></div>`;
+  bindTop();const inp=document.getElementById('in');
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const p=inp.selectionStart??inp.value.length;inp.value=inp.value.slice(0,p)+b.dataset.c+inp.value.slice(inp.selectionEnd??p);inp.focus();inp.setSelectionRange(p+1,p+1)});
+  const finish=(ok,msg)=>{document.getElementById('f').style.display='none';result(w,ok);
+    document.getElementById('after').innerHTML=`<div class="fb ${ok?'ok':'ko'} pop">${ok?'¡Correcto!':'Pas tout à fait…'}<strong>${esc(answer(w))}</strong>${msg?`<div style="margin-top:6px">${esc(msg)}</div>`:''}</div>
+    <div class="row2" style="grid-template-columns:auto 1fr"><button class="spk" id="sp">${SPK}</button><button class="big go" style="margin:0" id="nx">Suivant</button></div>`;
+    bindSpk(w);const nx=document.getElementById('nx');nx.onclick=next;nx.focus();if(ok)speak(w.es);};
+  document.getElementById('idk').onclick=()=>finish(false,'Pas grave : tu vas le revoir dans quelques mots.');
+  document.getElementById('f').onsubmit=e=>{e.preventDefault();const v=inp.value;if(!v.trim()){inp.focus();return}
+    const acc=accepted(w);
+    if(acc.some(a=>strict(a)===strict(v)))return finish(true);
+    if(acc.some(a=>loose(a)===loose(v)))return finish(true,'Attention aux accents : regarde bien l\'orthographe.');
+    if(acc.some(a=>noArt(loose(a))===noArt(loose(v))))return finish(true,'N\'oublie pas l\'article !');
+    finish(false,'Tu avais écrit : '+v);};
+  setTimeout(()=>inp.focus(),50);}
+
+function end(){header();const n=R.first.size,t=R.total;
+  const msg=n===t?'¡Perfecto! Aucune erreur.':n>=t*.75?'¡Muy bien! Encore un petit effort.':n>=t/2?'C\'est en bonne voie, continue !':'On recommence : c\'est en répétant qu\'on retient.';
+  app.innerHTML=`<div class="end pop"><p class="lab" style="margin-top:10px">Trouvés du premier coup</p><div class="score">${n} / ${t}</div><p style="font-size:20px;font-weight:500">${msg}</p></div>
+  ${R.miss.size?`<div class="miss"><p class="lab" style="margin:8px 0">Les mots à retenir :</p>${[...R.miss.values()].map(w=>`<div><span>${esc(w.fr)}</span><b>${esc(w.es)}</b></div>`).join('')}</div>`:''}
+  <button class="big go" id="ag">Une autre série</button><button class="big ghost" style="width:100%;margin-top:10px" id="mn">Retour au menu</button>`;
+  document.getElementById('ag').onclick=()=>start(R.mode);document.getElementById('mn').onclick=home;scrollTo(0,0);}
+
+/* ---------- Liste ---------- */
+function list(){app.innerHTML=`<div class="top"><button class="back" id="bk">‹ Menu</button><span class="count">Touche un mot pour l'écouter</span></div><div class="lst">
+  ${GROUPS.map((g,i)=>`<h3>${g.n} <span class="count">(${g.r})</span></h3>${W.filter(w=>w.g===i).map(w=>`<div data-id="${w.id}"><span><i class="dot ${mastered(w)?'m':hard(w)?'h':''}"></i>${esc(w.fr)}</span><b>${esc(w.es)}</b></div>`).join('')}`).join('')}
+  </div><p class="note">Point vert : mot su. Point rouge : mot à retravailler.</p>`;
+  document.getElementById('bk').onclick=home;
+  app.querySelectorAll('[data-id]').forEach(d=>d.onclick=()=>speak(W[+d.dataset.id].es));scrollTo(0,0);}
+
+try{speechSynthesis.getVoices()}catch(e){}
+home();
+}
+</script>
+</body>
+</html>
