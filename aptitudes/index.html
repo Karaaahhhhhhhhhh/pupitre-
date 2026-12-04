@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aptitudes CIS Plaimpied</title>
+<style>
+/* Page autonome : aucun serveur, aucun compte. Les données voyagent dans le lien ou dans un fichier. */
+:root{color-scheme:light dark;--bg:#f4f3f1;--card:#fff;--ink:#151515;--mute:#5c5c5c;--line:#dedad5;--red:#c8102e;--redbg:#b00e28;--yel:#ffd200;--ok:#1d7a3e;--pr:#9a6a00;--cf:#b3261e;--soft:#fff4c2}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--card:#1d1d1d;--ink:#f1f1f1;--mute:#a9a9a9;--line:#333;--red:#e0384f;--ok:#5cc985;--pr:#e7b23c;--cf:#ff7b70;--soft:#3a3200}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Barlow","Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.sig{font-family:"Barlow Condensed","Arial Narrow","Roboto Condensed",system-ui,sans-serif;font-stretch:condensed}
+button,input,textarea,select{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:8px;padding:8px 14px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.pri{background:var(--red);border-color:var(--red);color:#fff}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+input,textarea,select{width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:var(--redbg);color:#fff;padding:22px 0 0}
+.top h1{margin:0;font-size:clamp(32px,7vw,46px);line-height:1.05;text-wrap:balance}
+.top p{margin:6px 0 14px;color:#ffe3e7;max-width:60ch}
+.stripe{height:12px;background:repeating-linear-gradient(-45deg,var(--yel) 0 18px,#e9e9e9 18px 36px)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;padding-bottom:16px;font-weight:600}
+.stats b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:26px;margin-right:4px}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:16px 0 0}
+.panel h2{margin:0 0 6px;font-size:22px}
+.panel label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.chk{display:flex!important;align-items:center;gap:10px;margin-top:10px;font-weight:500!important}
+.chk input{width:22px;height:22px}
+.msg{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:15px}
+.msg:empty{display:none}
+.help summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.help ol{margin:0 0 8px;padding-left:22px;color:var(--mute)}
+
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin-top:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-top:8px;scrollbar-width:none}
+.chips button{flex:none;border-color:var(--line);border-radius:999px;font-size:15px;padding:6px 14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+main{padding:6px 0 30px}
+.fam{font-size:24px;margin:26px 0 8px;line-height:1.1}
+.card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--red);border-radius:10px;padding:14px 14px 12px;margin:10px 0}
+.card header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.sig{font-size:28px;font-weight:700;line-height:1}
+.st{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+.st-s{color:var(--ok)}.st-p{color:var(--pr)}.st-c{color:var(--cf)}
+.card h3{font-size:21px;margin:8px 0 2px;line-height:1.2}
+.card p{margin:4px 0}
+.src{font-size:13px;color:var(--mute)}
+.card details{margin-top:6px;font-size:15px;color:var(--mute)}
+.card details summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
+.props{margin:10px 0 0;padding:0;list-style:none;border-top:1px dashed var(--line)}
+.props li{padding:10px 0;border-bottom:1px dashed var(--line)}
+.props .who{font-size:13px;font-weight:600;color:var(--red)}
+.props b{display:block}
+.ed{display:grid;gap:10px;margin-top:12px;padding-top:12px;border-top:2px solid var(--yel)}
+.ed label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.ed textarea{min-height:96px;resize:vertical}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+
+.exp{background:var(--ink);color:var(--bg);padding:26px 0 34px}
+.exp h2{margin:0 0 6px;font-size:28px}
+.exp h3{margin:18px 0 4px;font-size:20px}
+.exp p{margin:0 0 6px;max-width:60ch;opacity:.85}
+.exp button{border-color:var(--bg);color:var(--bg)}
+.exp .pri{background:var(--yel);border-color:var(--yel);color:#151515}
+#expmsg{margin-top:12px;font-size:15px}
+#link{margin-top:10px;font-size:13px;background:transparent;color:var(--bg);border-color:#777;display:none;min-height:80px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Aptitudes du CIS de Plaimpied</h1>
+    <p>Les 46 sigles relevés dans NexSIS, avec un intitulé et une explication proposés. Corrigez ce qui est faux, puis faites relire.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="stripe"></div>
+</header>
+
+<div class="wrap">
+  <p class="msg" id="msg"></p>
+  <section class="panel">
+    <h2>Qui êtes-vous ?</h2>
+    <label>Votre nom (il apparaît à côté de vos corrections)<input id="name" autocomplete="name" placeholder="Ex. SGT Christophe DENAGE"></label>
+    <label class="chk"><input type="checkbox" id="coord"> C'est moi qui coordonne la relecture : mes modifications font foi.</label>
+    <p class="src" id="coordinfo"></p>
+  </section>
+  <details class="help panel">
+    <summary>Comment ça marche</summary>
+    <ol>
+      <li>Le coordinateur corrige les sigles avec « Modifier ». Sa version devient la version de référence.</li>
+      <li>En bas de page, il tape « Envoyer le lien » et l'envoie par SMS, WhatsApp ou mail au chef de centre et à son adjoint. Le lien contient toutes les corrections : aucun compte, aucun serveur.</li>
+      <li>Chacun ouvre le lien, indique son nom, tape « Proposer une correction » là où il veut, puis renvoie son propre lien au coordinateur.</li>
+      <li>Le coordinateur ouvre chaque lien reçu : les propositions s'ajoutent à son travail. Il tape « Retenir » sur celles qu'il accepte, puis télécharge le tableau final.</li>
+    </ol>
+    <p class="src">Tout reste enregistré sur votre téléphone (dans ce navigateur) entre deux visites.</p>
+  </details>
+</div>
+
+<div class="bar">
+  <div class="wrap">
+    <input id="q" type="search" placeholder="Chercher un sigle ou un mot (ex. VSAV, HBE)" aria-label="Chercher">
+    <div class="chips" id="chips">
+      <button data-f="all" aria-pressed="true">Tous</button>
+      <button data-f="c" aria-pressed="false">À confirmer</button>
+      <button data-f="prop" aria-pressed="false">Avec propositions</button>
+      <button data-f="mod" aria-pressed="false">Modifiés</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="list"></main>
+
+<section class="exp">
+  <div class="wrap">
+    <h2>Transmettre et récupérer</h2>
+    <h3>Faire relire</h3>
+    <p>Le lien contient toutes les corrections et propositions actuelles. Celui qui l'ouvre les retrouve, et ce qu'il avait déjà s'y ajoute.</p>
+    <div class="acts">
+      <button class="pri" id="share">Envoyer le lien</button>
+      <button id="copy">Copier le lien</button>
+    </div>
+    <textarea id="link" readonly aria-label="Lien à envoyer"></textarea>
+    <h3>Exploiter le résultat</h3>
+    <p>Le tableau donne, pour chaque sigle, la version retenue, la proposition initiale et les propositions de chaque relecteur. Il s'ouvre dans Excel ou LibreOffice.</p>
+    <div class="acts">
+      <button class="pri" id="csv">Télécharger le tableau (CSV)</button>
+      <button id="save">Enregistrer une sauvegarde</button>
+      <button id="load">Ouvrir une sauvegarde</button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+    </div>
+    <div id="expmsg" role="status"></div>
+  </div>
+</section>
+
+<script>
+{
+const D=[
+["CDG","cmd","Chef de groupe","Commande un groupe de plusieurs agrès (glossaire du RO 2025).","s"],
+["OFF RENS","cmd","Officier renseignements","Tient la cellule renseignements du poste de commandement : situation, bilans, main courante.","p"],
+["OFF MOYEN","cmd","Officier moyens","Tient la cellule moyens du poste de commandement : suivi des engins et des renforts.","p"],
+["INF PISU","cmd","Infirmier sapeur-pompier formé aux protocoles infirmiers de soins d'urgence","Applique les PISU rédigés avec le SAMU et signés par le médecin-chef (SDACR 2022).","s"],
+["INF SSO","cmd","Infirmier du soutien sanitaire opérationnel","Assure le soutien sanitaire et les soins d'urgence aux sapeurs-pompiers en intervention (RO 2025).","s"],
+["CA SSUAP","sap","Chef d'agrès secours et soins d'urgence aux personnes","Commande le VSAV (formation chef d'agrès VSAV, SAP2).","s"],
+["EQ SSUAP","sap","Équipier secours et soins d'urgence aux personnes","Équipier du VSAV.","s"],
+["CA INC","inc","Chef d'agrès incendie","Commande un engin-pompe (FPT, CCR…).","s"],
+["CE INC","inc","Chef d'équipe incendie","Dirige son binôme sous l'autorité du chef d'agrès.","s"],
+["EQ INC","inc","Équipier incendie","Équipier d'un engin-pompe.","s"],
+["CA INC LEG","inc","Chef d'agrès incendie sur engin léger","Commande un engin incendie léger (VPI par exemple). La note sur la conduite des engins distingue les engins de moins et de plus de 7,5 t.","p"],
+["CA FDFEN","inc","Chef d'agrès feux de forêts et d'espaces naturels","Commande un CCF ou un CCFS ; au SDIS 18, le chef d'agrès FDF est FDF2 (SDACR 2022). Le sigle FDFEN figure dans l'arrêté du 10 avril 2025.","s"],
+["EQ FDFEN","inc","Équipier feux de forêts et d'espaces naturels","Équipier de CCF ; spécialité FDF1 au SDIS 18.","s"],
+["CA EAU GC","inc","Chef d'agrès eau grande capacité","Commande un camion-citerne grande capacité (CCGC) pour ravitailler en eau.","p"],
+["EQ EAU GC","inc","Équipier eau grande capacité","Équipier du camion-citerne grande capacité.","p"],
+["CA ALIM HBE","inc","Chef d'agrès alimentation hélicoptère bombardier d'eau","Installe et alimente en eau la bâche où l'hélicoptère bombardier d'eau (HBE) vient se remplir. Pratique décrite par le SDIS de la Drôme ; non confirmé au SDIS 18.","p"],
+["EQ ALIM HBE","inc","Équipier alimentation hélicoptère bombardier d'eau","Met en place la bâche HBE et son alimentation en eau.","p"],
+["CA ALIM LG","inc","Alimentation en eau, « LG » à préciser","Peut-être les établissements de grande longueur (dévidoir automobile). Aucune source trouvée.","c"],
+["CA MEA INC","mea","Chef d'agrès moyen élévateur aérien, usage incendie","Commande l'échelle ou le bras élévateur en sauvetage et en attaque.","p"],
+["CA MEA INDUS","mea","Chef d'agrès moyen élévateur aérien, « INDUS » à préciser","Peut-être un MEA de type industriel (nacelle, bras) ou un usage en site industriel. Aucune source trouvée.","c"],
+["MANIP EA","mea","Manipulant échelle aérienne","Manœuvre l'échelle. Pour conduire la MA, la note sur la conduite des engins exige d'être « échelier ou COD 6 ».","s"],
+["CA PPBE","div","Chef d'agrès protection des personnes, des biens et de l'environnement","Opérations diverses : inondations, épuisements, bâchages, animaux…","p"],
+["EQ PPBE","div","Équipier protection des personnes, des biens et de l'environnement","Équipier en opérations diverses.","p"],
+["CA DIV HYM","div","Chef d'agrès opérations diverses, hyménoptères","Destruction des nids de guêpes et de frelons. Les modèles d'aptitudes GFO prévoient une aptitude médicale HYM distincte.","s"],
+["EQ DIV HYM","div","Équipier opérations diverses, hyménoptères","Destruction des nids de guêpes et de frelons.","s"],
+["CA BUCH","div","Chef d'agrès bûcheronnage","Tronçonnage, arbres tombés sur la voie ou menaçants.","p"],
+["EQ BUCH","div","Équipier bûcheronnage","Tronçonnage d'arbres.","p"],
+["CA SIGN URG","div","Chef d'agrès signalisation d'urgence","Balisage et protection de la zone d'intervention sur route ou autoroute.","p"],
+["EQ SIGN URG","div","Équipier signalisation d'urgence","Pose du balisage de protection.","p"],
+["EQ DECONTA","div","Équipier décontamination","Chaîne de décontamination des intervenants ou des victimes : risques chimiques, NRBC, fumées.","p"],
+["CA LOG ALIM","div","Chef d'agrès logistique alimentaire","Ravitaillement en repas et en boissons des intervenants (« logistique alimentaire », RO 2025).","p"],
+["EQ LOG ALIM","div","Équipier logistique alimentaire","Ravitaillement des intervenants en repas et en boissons.","p"],
+["EQ LOG","div","Équipier logistique","Convoyage, matériel, relèves sur les interventions longues.","p"],
+["EQ SOUTIEN LOG","div","Équipier soutien logistique","Appui logistique aux intervenants et aux engins.","p"],
+["EQ COM DEP","div","« COM DEP » à préciser","Peut-être communication (transmissions) départementale ou poste de commandement départemental. Aucune source trouvée.","c"],
+["COD1","cond","Conduite des engins de secours (COD 1)","Exigée pour les engins de plus de 7,5 t (FPT, CCGC, DA…) et pour le VPI (note sur la conduite des engins).","s"],
+["COD2 PL","cond","Conduite tout-terrain en poids lourd (COD 2)","Franchissement et organes de sécurité de l'engin ; conduite des CCF et CCFS (SDACR 2022, guide FEN 2021).","s"],
+["COD2 VL","cond","Conduite tout-terrain en véhicule léger (COD 2)","Franchissement en VLTT ou VLRTT.","s"],
+["COD4","cond","Conduite des embarcations (COD 4)","Plus de 250 COD 4 dans le département (SDACR 2022).","s"],
+["COD6","cond","Conduite des moyens élévateurs aériens (COD 6)","Pour conduire la MA : « échelier ou COD 6 » (note sur la conduite des engins).","s"],
+["COD VPCE","cond","Conduite du VPCE (« COD Berce »)","Porte-berce : permis C, plus de 21 ans et COD Berce (note sur la conduite des engins).","s"],
+["COND VL","cond","Autorisation de conduire un véhicule léger","Permis B hors période probatoire et COD 0.","s"],
+["COND PL","cond","Autorisation de conduire un poids lourd","Permis C et plus de 21 ans.","s"],
+["COND TRACT PL","cond","Autorisation de conduire un tracteur poids lourd","Ensemble articulé (porte-engin…) ; demande en principe le permis CE.","p"],
+["COND VSAV MOYEN","cond","Conduite du VSAV, « MOYEN » à préciser","Pour le VSAV, la note exige aussi l'attestation préfectorale (taxi-ambulance). Sens de « MOYEN » inconnu.","c"],
+["COND BAT FLUVIAL","cond","Conduite d'un bateau fluvial","Permis fluvial ; à distinguer du COD 4.","p"]
+];
+const FAM={cmd:"Commandement et santé",sap:"Secours à personne",inc:"Incendie et feux d'espaces naturels",mea:"Moyens élévateurs aériens",div:"Opérations diverses et logistique",cond:"Conduite des engins"};
+const ST={s:"Sûr",p:"Probable",c:"À confirmer"};
+const base={};D.forEach(([k,f,i,c,s])=>base[k]={k,f,i,c,s});
+const KEY="aptitudes-plaimpied-v1";
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const fmt=t=>t?new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" "+new Date(t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";
+const clean=o=>{const r={};if(o&&typeof o==="object")for(const k in o){const v=o[k];if(base[k]&&v&&typeof v.i==="string")r[k]={i:String(v.i).slice(0,300),c:String(v.c||"").slice(0,2000),s:ST[v.s]?v.s:"p",t:+v.t||0,...(v.from?{from:String(v.from).slice(0,80)}:{})}}return r};
+
+/* state = {coord: nom du coordinateur, final: {sigle: item}, people: {nom: {sigle: item}}} */
+let S={coord:"",final:{},people:{}},me="",editing=null,filt="all";
+try{const raw=localStorage.getItem(KEY);if(raw)S=normalize(JSON.parse(raw));me=localStorage.getItem(KEY+"-me")||""}catch(e){}
+
+function normalize(d){
+  const r={coord:String(d&&d.coord||"").slice(0,80),final:clean(d&&d.final),people:{}};
+  if(d&&d.people&&typeof d.people==="object")for(const n in d.people){const it=clean(d.people[n]);if(Object.keys(it).length)r.people[String(n).slice(0,80)]=it}
+  return r;
+}
+function merge(inc){
+  inc=normalize(inc);
+  const pick=(a,b)=>{for(const k in b)if(!a[k]||(b[k].t||0)>(a[k].t||0))a[k]=b[k]};
+  if(!S.coord)S.coord=inc.coord;
+  if(inc.coord===S.coord)pick(S.final,inc.final);
+  for(const n in inc.people){S.people[n]=S.people[n]||{};pick(S.people[n],inc.people[n])}
+}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+"-me",me)}catch(e){}}
+const isCoord=()=>me&&me===S.coord;
+const ref=k=>{const o=S.final[k];return o?{...base[k],...o,mod:true}:{...base[k],mod:false}};
+const others=k=>Object.entries(S.people).filter(([n,it])=>it[k]&&n!==S.coord).map(([n,it])=>({n,...it[k]})).sort((a,b)=>(a.t||0)-(b.t||0));
+
+function stats(){
+  const n={s:0,p:0,c:0};let p=0;D.forEach(([k])=>{n[ref(k).s]++;p+=others(k).length});
+  $("stats").innerHTML=`<span><b>${n.s}</b>sûrs</span><span><b>${n.p}</b>probables</span><span><b>${n.c}</b>à confirmer</span><span><b>${p}</b>propositions</span>`;
+  $("coordinfo").textContent=S.coord?`Coordinateur : ${S.coord}${isCoord()?" (vous)":""}`:"Aucun coordinateur pour l'instant : le premier qui coche la case le devient.";
+  $("coord").checked=!!isCoord();$("coord").disabled=!!(S.coord&&!isCoord());
+}
+
+function card(k){
+  const r=ref(k),b=base[k],ps=others(k),mine=!isCoord()&&me&&S.people[me]&&S.people[me][k];
+  let h=`<article class="card"><header><span class="sig">${esc(k)}</span><span class="st st-${esc(r.s)}">${esc(ST[r.s])}</span></header><h3>${esc(r.i)}</h3><p>${esc(r.c)}</p>`;
+  h+=`<p class="src">${r.mod?(isCoord()?"Votre version":"Version de "+esc(S.coord))+" · "+esc(fmt(r.t)):"Proposition initiale"}</p>`;
+  if(r.mod&&(r.i!==b.i||r.c!==b.c))h+=`<details><summary>Voir la proposition initiale</summary><b>${esc(b.i)}</b><br>${esc(b.c)} (${esc(ST[b.s])})</details>`;
+  if(ps.length)h+=`<ul class="props">`+ps.map(p=>`<li><span class="who">${esc(p.n===me?"Vous":p.n)} ${p.n===me?"proposez":"propose"} · ${esc(fmt(p.t))} · ${esc(ST[p.s])}</span><b>${esc(p.i)}</b>${esc(p.c)}${isCoord()?`<div class="acts"><button data-a="take" data-k="${esc(k)}" data-n="${esc(p.n)}">Retenir cette proposition</button></div>`:""}</li>`).join("")+`</ul>`;
+  if(editing===k){
+    const cur=isCoord()?r:(mine||r);
+    h+=`<form class="ed" data-k="${esc(k)}"><label>Intitulé<input name="i" value="${esc(cur.i)}" required></label><label>Explication, commentaire<textarea name="c">${esc(cur.c)}</textarea></label><label>Statut<select name="s">${Object.entries(ST).map(([v,l])=>`<option value="${v}"${cur.s===v?" selected":""}>${l}</option>`).join("")}</select></label><div class="acts"><button class="pri" type="submit">Enregistrer</button><button type="button" data-a="cancel">Annuler</button>${(isCoord()&&r.mod)||mine?`<button type="button" data-a="reset" data-k="${esc(k)}">${isCoord()?"Revenir à la proposition initiale":"Retirer ma proposition"}</button>`:""}</div></form>`;
+  }else h+=`<div class="acts"><button class="pri" data-a="edit" data-k="${esc(k)}">${isCoord()?"Modifier":mine?"Modifier ma proposition":"Proposer une correction"}</button></div>`;
+  return h+`</article>`;
+}
+function render(){
+  stats();
+  const q=$("q").value.trim().toLowerCase();let h="",last="";
+  D.forEach(([k,f])=>{
+    const r=ref(k);
+    if(q&&!(k+" "+r.i+" "+r.c).toLowerCase().includes(q))return;
+    if(filt==="c"&&r.s!=="c")return;
+    if(filt==="prop"&&!others(k).length)return;
+    if(filt==="mod"&&!r.mod)return;
+    if(f!==last){h+=`<h2 class="fam">${esc(FAM[f])}</h2>`;last=f}
+    h+=card(k);
+  });
+  $("list").innerHTML=h||`<p class="empty">Aucun sigle ne correspond.</p>`;
+}
+const msg=t=>$("msg").textContent=t;
+function needName(){if(me)return false;msg("Indiquez d'abord votre nom en haut de la page.");$("name").focus();$("name").scrollIntoView({block:"center"});return true}
+
+$("list").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a,k=b.dataset.k;
+  if(a==="edit"){if(needName())return;editing=k;render();document.querySelector(".ed input").focus()}
+  else if(a==="cancel"){editing=null;render()}
+  else if(a==="reset"){if(isCoord())delete S.final[k];else if(S.people[me]){delete S.people[me][k];if(!Object.keys(S.people[me]).length)delete S.people[me]}editing=null;persist();render()}
+  else if(a==="take"){const p=S.people[b.dataset.n]&&S.people[b.dataset.n][k];if(!p)return;S.final[k]={i:p.i,c:p.c,s:p.s,t:Date.now(),from:b.dataset.n};persist();render()}
+});
+$("list").addEventListener("submit",e=>{
+  e.preventDefault();const f=e.target,k=f.dataset.k,v={i:f.i.value.trim(),c:f.c.value.trim(),s:f.s.value};
+  if(!v.i)return;editing=null;
+  const prev=isCoord()?ref(k):((S.people[me]||{})[k]||ref(k));
+  if(v.i!==prev.i||v.c!==prev.c||v.s!==prev.s){
+    if(isCoord())S.final[k]={...v,t:Date.now()};else{S.people[me]=S.people[me]||{};S.people[me][k]={...v,t:Date.now()}}
+    persist();
+  }
+  render();
+});
+$("name").value=me;
+let nt;
+$("name").addEventListener("input",()=>{clearTimeout(nt);nt=setTimeout(setName,350)});
+$("name").addEventListener("change",()=>{clearTimeout(nt);setName()});
+function setName(){
+  const n=$("name").value.trim().slice(0,80);
+  if(n===me)return;
+  if(me&&isCoord()&&n)S.coord=n;
+  if(me&&S.people[me]&&n&&n!==me){S.people[n]=Object.assign(S.people[n]||{},S.people[me]);delete S.people[me]}
+  me=n;msg("");persist();render();
+}
+$("coord").addEventListener("change",()=>{
+  if(needName()){$("coord").checked=false;return}
+  if($("coord").checked&&!S.coord){S.coord=me;if(S.people[me]){Object.assign(S.final,S.people[me]);delete S.people[me]}}
+  else if(!$("coord").checked&&isCoord())S.coord="";
+  persist();render();
+});
+$("q").addEventListener("input",render);
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filt=b.dataset.f;[...$("chips").children].forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+
+/* --- lien : JSON compressé dans l'ancre #d=... --- */
+const b64=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const unb64=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function pack(o){
+  const u=new TextEncoder().encode(JSON.stringify(o));
+  if(window.CompressionStream){try{const c=await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer();return"z"+b64(new Uint8Array(c))}catch(e){}}
+  return"j"+b64(u);
+}
+async function unpack(s){
+  const u=unb64(s.slice(1));
+  if(s[0]==="z"){const r=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer();return JSON.parse(new TextDecoder().decode(r))}
+  return JSON.parse(new TextDecoder().decode(u));
+}
+async function makeLink(){return location.href.split("#")[0]+"#d="+await pack(S)}
+$("share").addEventListener("click",async()=>{
+  if(needName())return;const url=await makeLink();
+  if(navigator.share){try{await navigator.share({title:"Aptitudes CIS Plaimpied",text:`Relecture des aptitudes – version de ${me}`,url});$("expmsg").textContent="Lien prêt à être envoyé.";return}catch(e){if(e&&e.name==="AbortError")return}}
+  showLink(url);
+});
+$("copy").addEventListener("click",async()=>{if(needName())return;const url=await makeLink();try{await navigator.clipboard.writeText(url);$("expmsg").textContent="Lien copié : collez-le dans un SMS, WhatsApp ou un mail."}catch(e){showLink(url)}});
+function showLink(url){const t=$("link");t.value=url;t.style.display="block";t.focus();t.select();$("expmsg").textContent="Copiez ce lien et envoyez-le."}
+
+/* --- fichiers --- */
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+function table(){
+  const rev=Object.keys(S.people).filter(n=>n!==S.coord);
+  const head=["Sigle","Famille","Intitulé retenu","Commentaire retenu","Statut","Repris de","Intitulé initial","Commentaire initial"];
+  rev.forEach(n=>head.push(n+" – intitulé",n+" – commentaire"));
+  const cell=v=>{v=String(v??"").replace(/\r?\n/g," ");return/[;"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=[head];
+  D.forEach(([k,f])=>{const r=ref(k),b=base[k];const row=[k,FAM[f],r.i,r.c,ST[r.s],r.from||(r.mod?S.coord:"Proposition initiale"),b.i,b.c];rev.forEach(n=>{const p=S.people[n][k];row.push(p?p.i:"",p?p.c:"")});rows.push(row)});
+  return"﻿"+rows.map(r=>r.map(cell).join(";")).join("\r\n");
+}
+const stamp=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+$("csv").addEventListener("click",()=>{download(`aptitudes-CIS-Plaimpied-${stamp()}.csv`,table(),"text/csv;charset=utf-8");$("expmsg").textContent="Tableau téléchargé."});
+$("save").addEventListener("click",()=>{download(`aptitudes-sauvegarde-${stamp()}.json`,JSON.stringify(S,null,1),"application/json");$("expmsg").textContent="Sauvegarde téléchargée."});
+$("load").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",async()=>{
+  const f=$("file").files[0];if(!f)return;
+  try{merge(JSON.parse(await f.text()));persist();render();$("expmsg").textContent="Sauvegarde ajoutée à votre travail."}
+  catch(e){$("expmsg").textContent="Ce fichier n'est pas une sauvegarde valable."}
+  $("file").value="";
+});
+
+render();
+async function readHash(){
+  const h=location.hash;if(!h.startsWith("#d="))return;
+  try{const d=await unpack(h.slice(3));const who=[d.coord,...Object.keys(d.people||{})].filter(Boolean).join(", ");merge(d);persist();render();msg(`Corrections reçues${who?" ("+who+")":""} : elles sont ajoutées à votre travail.`)}
+  catch(e){msg("Ce lien est incomplet ou abîmé : demandez à son expéditeur de le renvoyer.")}
+  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+}
+readHash();
+window.addEventListener("hashchange",readHash);
+}
+</script>
+</body>
+</html>
