@@ -86,6 +86,13 @@ input.ans{width:100%;font:inherit;font-size:20px;padding:14px 16px;border-radius
 .acc button{background:var(--card);border:2px solid var(--line);border-radius:10px;min-width:44px;min-height:44px;font-size:19px;font-weight:500}
 .fb{margin-top:14px;border-radius:16px;padding:14px 16px;font-size:17px}
 .fb.ok{background:color-mix(in srgb,var(--ok) 16%,var(--card));border:2px solid var(--ok)}
+.fb.part{background:color-mix(in srgb,#e0a100 18%,var(--card));border:2px solid #e0a100}
+.fbh{display:block;font-weight:700;font-size:18px}
+.why{margin:8px 0 4px;font-size:18px;font-weight:700;line-height:1.35}
+.lab2{font-size:13px;color:var(--mute);margin-top:10px}
+.was{margin-top:10px;font-size:16px}
+.nt2{margin-top:10px;color:var(--mute);font-size:15px}
+mark{background:var(--sun);color:#2a1d00;border-radius:5px;padding:0 4px}
 .fb.ko{background:color-mix(in srgb,var(--red) 14%,var(--card));border:2px solid var(--red)}
 .fb strong{display:block;font-size:20px}
 .end{text-align:center}
@@ -355,11 +362,12 @@ const accepted=w=>P.dir==='fr'?w.tOk:w.frOk;
 function start(mode){let p=mode==='order'?orderPool():pool();if(!p.length){P.g='all';p=W().slice()}
   const fresh=shuffle(p.filter(w=>!mastered(w))),known=shuffle(p.filter(mastered));
   const pick=[...fresh,...known].slice(0,mode==='order'?6:12);
-  R={mode,q:shuffle(pick),total:pick.length,done:0,first:new Set(),miss:new Map(),seen:new Set(),combo:0};next();}
+  R={mode,q:shuffle(pick),total:pick.length,done:0,first:new Set(),miss:new Map(),seen:new Set(),part:new Map(),combo:0};next();}
 function top(){return `<div class="top"><button class="back" id="bk">‹ Menu</button><span class="count">${R.done} / ${R.total}</span></div><div class="pbar"><i style="width:${R.done/R.total*100}%"></i></div>`}
 function result(w,ok){beep(ok);R.combo=ok?R.combo+1:0;
   if(!R.seen.has(w.id)){R.seen.add(w.id);record(w,ok);if(ok)R.first.add(w.id);else R.miss.set(w.id,w)}else if(ok)record(w,true);
   if(ok)R.done++;else R.q.splice(Math.min(3,R.q.length),0,w);}
+function partial(w){beep(true);R.combo=0;if(!R.seen.has(w.id)){R.seen.add(w.id);R.part.set(w.id,w);touchDay()}R.done++}
 function next(){header();if(!R.q.length)return endRound();const w=R.q.shift();({cards,qcm,write,order})[R.mode](w);$('bk').onclick=home;scrollTo(0,0)}
 const prompt=(w,force)=>{const fr=force||P.dir==='fr';const q=fr?w.fr:w.t;return `<div class="lab">${fr?'Comment dit-on '+cs().lab+' ?':'Que veut dire en français ?'}</div><div class="q ${isLong(q)?'long':''}">${esc(q)}</div>`};
 const noteH=w=>w.note?`<div class="nt">${esc(w.note)}</div>`:'';
@@ -390,15 +398,16 @@ const loose=s=>strict(s).normalize('NFD').replace(/[̀-ͯ]/g,'');
 /* Presque juste : un mot oublié, en trop ou différent dans une phrase, ou une faute de frappe dans un mot */
 const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
   for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
-function near(ref,v){const A=loose(ref).split(' '),B=loose(v).split(' '),O=strict(ref).split(' ');
+function near(ref,v){const A=loose(ref).split(' '),B=loose(v).split(' '),O=strict(ref).split(' '),T=strict(v).split(' ');
   if(A.length>=4){
     if(A.length===B.length){const diff=A.map((w,i)=>w===B[i]?0:lev(w,B[i])).map((d,i)=>({d,i})).filter(x=>x.d>0);
-      if(diff.length===1&&diff[0].d<=Math.max(1,Math.floor(A[diff[0].i].length/4)))return 'Presque parfait ! Attention à l\'orthographe de « '+O[diff[0].i]+' ».'}
-    if(B.length===A.length-1){for(let i=0;i<A.length;i++){if(A[i].length<=4&&[...A.slice(0,i),...A.slice(i+1)].join(' ')===B.join(' '))return 'Presque parfait ! Il manquait juste le mot « '+O[i]+' ».'}}
-    if(B.length===A.length+1){for(let i=0;i<B.length;i++){if(B[i].length<=4&&[...B.slice(0,i),...B.slice(i+1)].join(' ')===A.join(' '))return 'Presque parfait ! Le mot « '+B[i]+' » était en trop.'}}
+      if(diff.length===1&&diff[0].d<=Math.max(1,Math.floor(A[diff[0].i].length/4))){const i=diff[0].i;return {m:'Faute d\'orthographe : on écrit « '+O[i]+' », pas « '+T[i]+' ».',hi:i,bad:i}}}
+    if(B.length===A.length-1){for(let i=0;i<A.length;i++){if(A[i].length<=4&&[...A.slice(0,i),...A.slice(i+1)].join(' ')===B.join(' '))return {m:'Il manque le mot « '+O[i]+' ».',hi:i}}}
+    if(B.length===A.length+1){for(let i=0;i<B.length;i++){if(B[i].length<=4&&[...B.slice(0,i),...B.slice(i+1)].join(' ')===A.join(' '))return {m:'Le mot « '+T[i]+' » est en trop.',bad:i}}}
     return null}
-  const r=loose(ref).replace(/ /g,''),s=loose(v).replace(/ /g,'');
-  return r.length>=6&&lev(r,s)===1?'Petite faute de frappe : regarde bien l\'orthographe.':null}
+  const r=loose(ref).replace(/ /g,''),q=loose(v).replace(/ /g,'');
+  return r.length>=6&&lev(r,q)===1?{m:'Petite faute de frappe : compare lettre par lettre avec la bonne réponse.'}:null}
+const markW=(text,i)=>{if(i==null||i<0)return esc(text);const raw=text.trim().split(/\s+/);if(raw.length!==strict(text).split(' ').length)return esc(text);return raw.map((w,k)=>k===i?'<mark>'+esc(w)+'</mark>':esc(w)).join(' ')};
 const noArt=s=>s.replace(/^(el|la|los|las|un|una|unos|unas|le|les|une|des|l|to|a|an|the) /,'');
 function write(w){const s=cs(),acc=P.dir==='fr'?s.accents:['é','è','ê','à','â','ç','î','ô','û'];
   app.innerHTML=top()+`<div class="card pop" style="min-height:160px">${prompt(w)}</div>
@@ -407,16 +416,24 @@ function write(w){const s=cs(),acc=P.dir==='fr'?s.accents:['é','è','ê','à','
   <div class="row2"><button type="button" class="big ghost" id="idk">Je ne sais pas</button><button class="big ok" style="background:var(--sea)">Vérifier</button></div></form><div id="after"></div>`;
   const inp=$('in');
   app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const p=inp.selectionStart??inp.value.length;inp.value=inp.value.slice(0,p)+b.dataset.c+inp.value.slice(inp.selectionEnd??p);inp.focus();inp.setSelectionRange(p+1,p+1)});
-  const finish=(ok,msg)=>{$('f').style.display='none';inp.blur();result(w,ok);
-    $('after').innerHTML=`<div class="fb ${ok?'ok':'ko'} pop">${ok?'Correct !':'Pas tout à fait…'}<strong>${esc(answer(w))}</strong>${msg?`<div style="margin-top:6px">${esc(msg)}</div>`:''}${w.note?`<div style="margin-top:6px">${esc(w.note)}</div>`:''}</div>
-    <div class="row2 nx">${spkBtn(false)}<button class="big go" id="nx">Suivant</button></div>`;bindSpk(w);$('nx').onclick=next;if(ok)speak(w.t);};
-  $('idk').onclick=()=>finish(false,'Pas grave : il va revenir dans quelques mots.');
+  const finish=(state,o={})=>{const v=inp.value;$('f').style.display='none';inp.blur();
+    if(state==='part')partial(w);else result(w,state==='ok');
+    const head={ok:'Correct !',part:'Presque juste !',ko:'Pas tout à fait…'}[state],ref=o.x||answer(w);
+    $('after').innerHTML=`<div class="fb ${state} pop"><span class="fbh">${head}</span>${o.m?`<div class="why">${esc(o.m)}</div>`:''}
+    ${state==='ok'?'':'<div class="lab2">La bonne réponse :</div>'}<strong>${markW(ref,o.hi)}</strong>
+    ${state!=='ok'&&v.trim()?`<div class="was">Tu as écrit : ${markW(v,o.bad)}</div>`:''}${w.note?`<div class="nt2">${esc(w.note)}</div>`:''}</div>
+    <div class="row2 nx">${spkBtn(false)}<button class="big go" id="nx">Suivant</button></div>`;bindSpk(w);$('nx').onclick=next;if(state!=='ko')speak(w.t);};
+  $('idk').onclick=()=>finish('ko',{m:'Pas grave : il va revenir dans quelques mots.'});
   $('f').onsubmit=e=>{e.preventDefault();const v=inp.value;if(!v.trim()){inp.focus();return}const a=accepted(w);
-    if(a.some(x=>strict(x)===strict(v)))return finish(true);
-    if(a.some(x=>loose(x)===loose(v)))return finish(true,'Attention aux accents : regarde bien l\'orthographe.');
-    if(a.some(x=>noArt(loose(x))===noArt(loose(v))))return finish(true,P.s==='en'?'N\'oublie pas « to » ou l\'article devant !':'N\'oublie pas l\'article !');
-    for(const x of a){const m=near(x,v);if(m)return finish(true,m)}
-    finish(false,'Tu avais écrit : '+v);};
+    for(const x of a)if(strict(x)===strict(v))return finish('ok');
+    for(const x of a)if(loose(x)===loose(v)){const X=strict(x).split(' '),V=strict(v).split(' '),i=X.findIndex((t,k)=>t!==V[k]);
+      return finish('part',{x,hi:i,bad:i,m:'Attention aux accents'+(i>=0?' : on écrit « '+X[i]+' », pas « '+V[i]+' ».':'.')})}
+    for(const x of a)if(noArt(loose(x))===noArt(loose(v))){const X=strict(x).split(' '),V=strict(v).split(' ');
+      if(X.length>V.length)return finish('part',{x,hi:0,m:'Il manque « '+X[0]+' » au début.'});
+      if(X.length<V.length)return finish('part',{x,bad:0,m:'Le mot « '+V[0]+' » est en trop au début.'});
+      return finish('part',{x,hi:0,bad:0,m:'Le petit mot du début n\'est pas le bon : on dit « '+X[0]+' », pas « '+V[0]+' ».'})}
+    for(const x of a){const r=near(x,v);if(r)return finish('part',Object.assign({x},r))}
+    finish('ko');};
   setTimeout(()=>inp.focus(),60);}
 
 function order(w){const ref=words(w.t);let bank=shuffle(ref.map((x,i)=>({x,i})));
@@ -436,10 +453,11 @@ function endScreen(big,label,msg,missH,again){stopT();header();
   app.innerHTML=`<div class="end pop"><p class="lab" style="margin-top:10px">${label}</p><div class="score">${big}</div><p style="font-size:20px;font-weight:500">${msg}</p></div>${missH||''}
   <button class="big go" id="ag">On rejoue !</button><button class="big ghost" style="width:100%;margin-top:10px" id="mn">Retour au menu</button>`;
   $('ag').onclick=again;$('mn').onclick=home;scrollTo(0,0);}
-function endRound(){const n=R.first.size,t=R.total;if(n===t)confetti();
-  const msg=n===t?'Parfait ! Aucune erreur.':n>=t*.75?'Très bien ! Encore un petit effort.':n>=t/2?'C\'est en bonne voie, continue !':'On recommence : c\'est en répétant qu\'on retient.';
-  const mh=R.miss.size?`<div class="miss"><p class="lab" style="margin:8px 0">Les mots à retenir :</p>${[...R.miss.values()].map(w=>`<div><span>${esc(w.fr)}</span><b>${esc(w.t)}</b></div>`).join('')}</div>`:'';
-  const m=R.mode;endScreen(n+' / '+t,'Trouvés du premier coup',msg,mh,()=>start(m));}
+function endRound(){const n=R.first.size,t=R.total,p=R.part.size;if(n===t)confetti();
+  const msg=n===t?'Parfait ! Aucune erreur.':n+p>=t*.75?'Très bien ! Encore un petit effort.':n+p>=t/2?'C\'est en bonne voie, continue !':'On recommence : c\'est en répétant qu\'on retient.';
+  const li=m=>[...m.values()].map(w=>`<div><span>${esc(w.fr)}</span><b>${esc(w.t)}</b></div>`).join('');
+  const mh=(p?`<div class="miss"><p class="lab" style="margin:8px 0">Presque justes, à peaufiner :</p>${li(R.part)}</div>`:'')+(R.miss.size?`<div class="miss"><p class="lab" style="margin:8px 0">Les mots à retenir :</p>${li(R.miss)}</div>`:'');
+  const m=R.mode;endScreen(n+' / '+t,'Justes du premier coup'+(p?' · '+p+' presque juste'+(p>1?'s':''):''),msg,mh,()=>start(m));}
 
 /* ===== Paires ===== */
 function pairs(){stopT();header();const fit=w=>w.t.length<=34&&w.fr.length<=40;
