@@ -387,6 +387,18 @@ function qcm(w){const a=answer(w),opts=makeOpts(w);
 const strict=s=>{s=s.toLowerCase().replace(/[’‘]/g,"'").replace(/can't|can not/g,'cannot').replace(/won't/g,'will not').replace(/n't\b/g,' not').replace(/organis/g,'organiz');
   return s.replace(/'/g,' ').replace(/…|\.\.\./g,' ').replace(/[¿¡.,!?;:()]/g,' ').replace(/\s+/g,' ').trim()};
 const loose=s=>strict(s).normalize('NFD').replace(/[̀-ͯ]/g,'');
+/* Presque juste : un mot oublié, en trop ou différent dans une phrase, ou une faute de frappe dans un mot */
+const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+function near(ref,v){const A=loose(ref).split(' '),B=loose(v).split(' '),O=strict(ref).split(' ');
+  if(A.length>=4){
+    if(A.length===B.length){const diff=A.map((w,i)=>w===B[i]?0:lev(w,B[i])).map((d,i)=>({d,i})).filter(x=>x.d>0);
+      if(diff.length===1&&diff[0].d<=Math.max(1,Math.floor(A[diff[0].i].length/4)))return 'Presque parfait ! Attention à l\'orthographe de « '+O[diff[0].i]+' ».'}
+    if(B.length===A.length-1){for(let i=0;i<A.length;i++){if(A[i].length<=4&&[...A.slice(0,i),...A.slice(i+1)].join(' ')===B.join(' '))return 'Presque parfait ! Il manquait juste le mot « '+O[i]+' ».'}}
+    if(B.length===A.length+1){for(let i=0;i<B.length;i++){if(B[i].length<=4&&[...B.slice(0,i),...B.slice(i+1)].join(' ')===A.join(' '))return 'Presque parfait ! Le mot « '+B[i]+' » était en trop.'}}
+    return null}
+  const r=loose(ref).replace(/ /g,''),s=loose(v).replace(/ /g,'');
+  return r.length>=6&&lev(r,s)===1?'Petite faute de frappe : regarde bien l\'orthographe.':null}
 const noArt=s=>s.replace(/^(el|la|los|las|un|una|unos|unas|le|les|une|des|l|to|a|an|the) /,'');
 function write(w){const s=cs(),acc=P.dir==='fr'?s.accents:['é','è','ê','à','â','ç','î','ô','û'];
   app.innerHTML=top()+`<div class="card pop" style="min-height:160px">${prompt(w)}</div>
@@ -403,6 +415,7 @@ function write(w){const s=cs(),acc=P.dir==='fr'?s.accents:['é','è','ê','à','
     if(a.some(x=>strict(x)===strict(v)))return finish(true);
     if(a.some(x=>loose(x)===loose(v)))return finish(true,'Attention aux accents : regarde bien l\'orthographe.');
     if(a.some(x=>noArt(loose(x))===noArt(loose(v))))return finish(true,P.s==='en'?'N\'oublie pas « to » ou l\'article devant !':'N\'oublie pas l\'article !');
+    for(const x of a){const m=near(x,v);if(m)return finish(true,m)}
     finish(false,'Tu avais écrit : '+v);};
   setTimeout(()=>inp.focus(),60);}
 
